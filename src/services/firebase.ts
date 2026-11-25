@@ -1,17 +1,25 @@
-import { initializeApp,getApps,getApp }from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-const firebaseConfig ={
-    apiKey:"AIzaSyD0gNgmbMOD_turCRaIL6Gagsby66Lp49Y",
-    authDomain:"flimdefteri.firebaseapp.com",
-    projectId:"flimdefteri",
-    storageBucket:"flimdefteri.firebasestorage.app",
-    messagingSenderId:"955662295765",
-    appId:"1:955662295765:web:dbf5571449a58ae5c5b85c"
+function getRequiredEnv(key: string): string {
+  const value = process.env[key];
+  if (!value || !value.trim()) {
+    throw new Error(`${key} tanımlı değil. Lütfen .env dosyasını kontrol edin.`);
+  }
+  return value.trim();
+}
+
+const firebaseConfig = {
+  apiKey: getRequiredEnv('EXPO_PUBLIC_FIREBASE_API_KEY'),
+  authDomain: getRequiredEnv('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN'),
+  projectId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_PROJECT_ID'),
+  storageBucket: getRequiredEnv('EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET'),
+  messagingSenderId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID'),
+  appId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_APP_ID'),
 };
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig):getApp();
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-export const auth =getAuth(app);
-export const db   =getFirestore(app);
+export const auth = getAuth(app);
+export const db = getFirestore(app);

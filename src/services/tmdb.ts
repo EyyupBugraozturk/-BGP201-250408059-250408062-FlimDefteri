@@ -9,7 +9,7 @@ interface TmdbSearchResponse{
 function getApiKey(): string {
     const apiKey = process.env.EXPO_PUBLIC_TMDB_API_KEY;
     if(!apiKey){
-        throw new Error('EXPO_PUBLIC_TMDB_API_KEY tanımlı değil. lüften .env dosyasını kontrol edin.');
+        throw new Error('EXPO_PUBLIC_TMDB_API_KEY tanımlı değil. lütfen .env dosyasını kontrol edin.');
     }
     return apiKey;
 }

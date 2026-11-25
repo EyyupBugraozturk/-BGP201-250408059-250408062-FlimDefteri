@@ -102,6 +102,10 @@ export default function HomeScreen(): React.JSX.Element {
     }
   };
 
+  const handleOpenDetail = (media: MediaItem): void => {
+    navigation.navigate('Detail', { item: media });
+  };
+
   const handleLogout = async (): Promise<void> => {
     try {
       await signOut(auth);
@@ -120,22 +124,33 @@ export default function HomeScreen(): React.JSX.Element {
 
     return (
       <View style={styles.card}>
-        {posterUri ? (
-          <Image source={{ uri: posterUri }} style={styles.poster} resizeMode="cover" />
-        ) : (
-          <View style={[styles.poster, styles.posterPlaceholder]}>
-            <Text style={styles.placeholderText}>Afiş Yok</Text>
-          </View>
-        )}
+        <TouchableOpacity
+          onPress={() => handleOpenDetail(item)}
+          activeOpacity={0.85}
+        >
+          {posterUri ? (
+            <Image source={{ uri: posterUri }} style={styles.poster} resizeMode="cover" />
+          ) : (
+            <View style={[styles.poster, styles.posterPlaceholder]}>
+              <Text style={styles.placeholderText}>Afiş Yok</Text>
+            </View>
+          )}
+        </TouchableOpacity>
 
         <View style={styles.cardContent}>
-          <Text style={styles.cardTitle} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text style={styles.cardMeta}>
-            {item.media_type === 'tv' ? 'Dizi' : 'Film'} • {year} • ⭐{' '}
-            {item.vote_average ? item.vote_average.toFixed(1) : '0.0'}
-          </Text>
+          <TouchableOpacity
+            style={styles.cardInfoPressable}
+            onPress={() => handleOpenDetail(item)}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {title}
+            </Text>
+            <Text style={styles.cardMeta}>
+              {item.media_type === 'tv' ? 'Dizi' : 'Film'} • {year} • ⭐{' '}
+              {item.vote_average ? item.vote_average.toFixed(1) : '0.0'}
+            </Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={[
@@ -409,6 +424,9 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: SPACING.sm + 2,
     justifyContent: 'space-between',
+  },
+  cardInfoPressable: {
+    flex: 1,
   },
   cardTitle: {
     fontSize: 16,

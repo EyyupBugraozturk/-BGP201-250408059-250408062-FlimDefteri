@@ -92,20 +92,41 @@ export default function WatchlistScreen(): React.JSX.Element {
     }
   };
 
-  const handleDelete = (item: WatchlistItem): void => {
-    void (async () => {
-      setBusyId(item.id);
-      try {
-        await removeFromWatchlist(item.id);
-        setItems((prev) => prev.filter((entry) => entry.id !== item.id));
-      } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : 'Kayıt silinirken bir hata oluştu.';
-        Alert.alert('Hata', message);
-      } finally {
-        setBusyId(null);
+  const executeDelete = async (item: WatchlistItem): Promise<void> => {
+    setBusyId(item.id);
+    try {
+      await removeFromWatchlist(item.id);
+      setItems((prev) => prev.filter((entry) => entry.id !== item.id));
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Kayıt silinirken bir hata oluştu.';
+      Alert.alert('Hata', message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+const handleDelete = (item: WatchlistItem): void => {
+    const confirmMessage = `"${item.title}" içeriğini izleme listenden silmek istiyor musun?`;
+
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      const approved = window.confirm(confirmMessage);
+      if (approved) {
+        void executeDelete(item);
       }
-    })();
+      return;
+    }
+
+    Alert.alert('Kaydı Sil', confirmMessage, [
+      { text: 'İptal', style: 'cancel' },
+      {
+        text: 'Sil',
+        style: 'destructive',
+        onPress: () => {
+          void executeDelete(item);
+        },
+      },
+    ]);
   };
 
   const renderItem = ({ item }: { item: WatchlistItem }): React.JSX.Element => {
