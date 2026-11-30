@@ -5,19 +5,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { RootStackParamList } from '../types';
+import { RootStackParamList, MainTabParamList } from '../types';
 import { COLORS, SPACING } from '../constants/theme';
 import LoginScreen from '../screens/LoginScreen';
 import HomeScreen from '../screens/HomeScreen';
 import WatchlistScreen from '../screens/WatchlistScreen';
 import DetailScreen from '../screens/DetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
-
-export type MainTabParamList = {
-  Home: undefined;
-  WatchList: undefined;
-  Profile: undefined;
-};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -89,7 +83,7 @@ export default function AppNavigator(): React.JSX.Element {
         {user ? (
           <>
             <Stack.Screen
-              name="Home"
+              name="MainTabs"
               component={MainTabs}
               options={{ headerShown: false }}
             />

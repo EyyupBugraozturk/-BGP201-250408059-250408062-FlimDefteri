@@ -4,6 +4,7 @@ import {
   Alert,
   FlatList,
   Image,
+  RefreshControl,
   StyleSheet,
   Text,
   TextInput,
@@ -11,12 +12,13 @@ import {
   View,
 } from 'react-native';
 import { signOut } from 'firebase/auth';
-import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { auth } from '../services/firebase';
 import { fetchTrendingMedia, getPosterUrl, searchMedia } from '../services/tmdb';
 import { addToWatchlist } from '../services/watchList';
-import { MediaItem, RootStackParamList } from '../types';
+import { MainTabParamList, MediaItem, RootStackParamList } from '../types';
 import { COLORS, SPACING } from '../constants/theme';
 
 type CategoryFilter = 'all' | 'movie' | 'tv';
@@ -25,12 +27,18 @@ const BORDER_COLOR = '#2A2A2A';
 const SUCCESS_COLOR = '#22C55E';
 
 export default function HomeScreen(): React.JSX.Element {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  type HomeNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'Home'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
+
+const navigation = useNavigation<HomeNavigationProp>();
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [addingId, setAddingId] = useState<number | null>(null);
   const [addedIds, setAddedIds] = useState<number[]>([]);
 
@@ -49,6 +57,22 @@ export default function HomeScreen(): React.JSX.Element {
     }
   }, []);
 
+const handleRefresh = useCallback(async (): Promise<void> => {
+    setRefreshing(true);
+    setErrorMessage(null);
+    try {
+      const results = searchQuery.trim()
+        ? await searchMedia(searchQuery.trim())
+        : await fetchTrendingMedia(category);
+      setItems(results);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'İçerikler yenilenirken bir hata oluştu.';
+      setErrorMessage(message);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [category, searchQuery]);
   useEffect(() => {
     if (!searchQuery.trim()) {
       void loadTrending(category);
@@ -263,6 +287,14 @@ export default function HomeScreen(): React.JSX.Element {
           keyExtractor={(item) => String(item.id)}
           renderItem={renderMediaCard}
           contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void handleRefresh()}
+              tintColor={COLORS.primary}
+              colors={[COLORS.primary]}
+            />
+          }
           ListEmptyComponent={
             <View style={styles.centerBox}>
               <Text style={styles.infoText}>Gösterilecek içerik bulunamadı.</Text>
