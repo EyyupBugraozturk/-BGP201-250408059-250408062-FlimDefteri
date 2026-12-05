@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '../services/firebase';
+import { useAppContext } from '../context/AppContext';
 import { RootStackParamList, MainTabParamList } from '../types';
 import { COLORS, SPACING } from '../constants/theme';
 import LoginScreen from '../screens/LoginScreen';
@@ -36,7 +35,7 @@ function MainTabs(): React.JSX.Element {
         options={{ title: 'Keşfet', headerShown: false }}
       />
       <Tab.Screen
-        name="WatchList"
+        name="Watchlist"
         component={WatchlistScreen}
         options={{ title: 'İzleme Listem' }}
       />
@@ -50,17 +49,7 @@ function MainTabs(): React.JSX.Element {
 }
 
 export default function AppNavigator(): React.JSX.Element {
-  const [user, setUser] = useState<User | null>(null);
-  const [initializing, setInitializing] = useState<boolean>(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setInitializing(false);
-    });
-
-    return unsubscribe;
-  }, []);
+  const { user, initializing } = useAppContext();
 
   if (initializing) {
     return (
