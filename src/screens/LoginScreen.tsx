@@ -12,11 +12,9 @@ import {
 } from 'react-native';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
+import { useAppContext } from '../context/AppContext';
 import { auth } from '../services/firebase';
-import { COLORS, SPACING } from '../constants/theme';
-
-const DANGER_COLOR = '#EF4444';
-const BORDER_COLOR = '#2A2A2A';
+import { SPACING } from '../constants/theme';
 
 function getAuthErrorMessage(error: unknown): string {
   if (error instanceof FirebaseError) {
@@ -41,6 +39,8 @@ function getAuthErrorMessage(error: unknown): string {
 }
 
 export default function LoginScreen(): React.JSX.Element {
+  const { colors } = useAppContext();
+
   const [isRegisterMode, setIsRegisterMode] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -98,7 +98,7 @@ export default function LoginScreen(): React.JSX.Element {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
@@ -106,25 +106,41 @@ export default function LoginScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.headerBox}>
-          <Text style={styles.appTitle}>FlimDefteri</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.appTitle, { color: colors.primary }]}>
+            FlimDefteri
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.textGray }]}>
             {isRegisterMode
               ? 'Yeni hesap oluştur ve izleme listeni kaydetmeye başla.'
               : 'İzlemek istediğin film ve dizilere ulaşmak için giriş yap.'}
           </Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.formTitle}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.formTitle, { color: colors.text }]}>
             {isRegisterMode ? 'Kayıt Ol' : 'Giriş Yap'}
           </Text>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>E-posta</Text>
+            <Text style={[styles.label, { color: colors.textGray }]}>
+              E-posta
+            </Text>
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  color: colors.text,
+                },
+              ]}
               placeholder="ornek@eposta.com"
-              placeholderTextColor={COLORS.textGray}
+              placeholderTextColor={colors.textGray}
               keyboardType="email-address"
               returnKeyType="next"
               onSubmitEditing={() => passwordInputRef.current?.focus()}
@@ -141,12 +157,21 @@ export default function LoginScreen(): React.JSX.Element {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Şifre</Text>
+            <Text style={[styles.label, { color: colors.textGray }]}>
+              Şifre
+            </Text>
             <TextInput
               ref={passwordInputRef}
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  color: colors.text,
+                },
+              ]}
               placeholder="En az 6 karakter"
-              placeholderTextColor={COLORS.textGray}
+              placeholderTextColor={colors.textGray}
               secureTextEntry
               returnKeyType="done"
               onSubmitEditing={() => {
@@ -164,13 +189,27 @@ export default function LoginScreen(): React.JSX.Element {
           </View>
 
           {errorMessage ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
+            <View
+              style={[
+                styles.errorBox,
+                {
+                  backgroundColor: colors.dangerSoft,
+                  borderColor: colors.danger,
+                },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: colors.danger }]}>
+                {errorMessage}
+              </Text>
             </View>
           ) : null}
 
           <TouchableOpacity
-            style={[styles.primaryButton, isSubmitting && styles.disabledButton]}
+            style={[
+              styles.primaryButton,
+              { backgroundColor: colors.primary },
+              isSubmitting && styles.disabledButton,
+            ]}
             onPress={() => {
               void handleSubmit();
             }}
@@ -178,9 +217,9 @@ export default function LoginScreen(): React.JSX.Element {
             activeOpacity={0.85}
           >
             {isSubmitting ? (
-              <ActivityIndicator color={COLORS.text} />
+              <ActivityIndicator color={colors.text} />
             ) : (
-              <Text style={styles.primaryButtonText}>
+              <Text style={[styles.primaryButtonText, { color: colors.text }]}>
                 {isRegisterMode ? 'Kayıt Ol' : 'Giriş Yap'}
               </Text>
             )}
@@ -191,7 +230,7 @@ export default function LoginScreen(): React.JSX.Element {
             onPress={handleToggleMode}
             disabled={isSubmitting}
           >
-            <Text style={styles.switchText}>
+            <Text style={[styles.switchText, { color: colors.textGray }]}>
               {isRegisterMode
                 ? 'Zaten hesabın var mı? Giriş yap'
                 : 'Henüz hesabın yok mu? Kayıt ol'}
@@ -206,7 +245,6 @@ export default function LoginScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -219,26 +257,21 @@ const styles = StyleSheet.create({
   appTitle: {
     fontSize: 32,
     fontWeight: '700',
-    color: COLORS.primary,
     marginBottom: SPACING.xs,
   },
   subtitle: {
     fontSize: 15,
     lineHeight: 22,
-    color: COLORS.textGray,
   },
   card: {
-    backgroundColor: COLORS.card,
     borderRadius: 16,
     padding: SPACING.lg,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
     elevation: 3,
   },
   formTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: COLORS.text,
     marginBottom: SPACING.md,
   },
   inputGroup: {
@@ -247,34 +280,26 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '500',
-    color: COLORS.textGray,
     marginBottom: SPACING.xs,
   },
   input: {
-    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
     borderRadius: 10,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm + 2,
     fontSize: 15,
-    color: COLORS.text,
   },
   errorBox: {
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
     borderWidth: 1,
-    borderColor: DANGER_COLOR,
     borderRadius: 10,
     padding: SPACING.sm,
     marginBottom: SPACING.md,
   },
   errorText: {
-    color: DANGER_COLOR,
     fontSize: 13,
     lineHeight: 18,
   },
   primaryButton: {
-    backgroundColor: COLORS.primary,
     borderRadius: 10,
     paddingVertical: SPACING.md,
     alignItems: 'center',
@@ -285,7 +310,6 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   primaryButtonText: {
-    color: COLORS.text,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -295,7 +319,6 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xs,
   },
   switchText: {
-    color: COLORS.textGray,
     fontSize: 14,
   },
 });
