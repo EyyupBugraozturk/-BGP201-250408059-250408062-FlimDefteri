@@ -3,31 +3,52 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import { useAppContext } from '../context/AppContext';
 import { RootStackParamList, MainTabParamList } from '../types';
-import { COLORS, SPACING } from '../constants/theme';
+import { SPACING } from '../constants/theme';
 import LoginScreen from '../screens/LoginScreen';
 import HomeScreen from '../screens/HomeScreen';
 import WatchlistScreen from '../screens/WatchlistScreen';
 import DetailScreen from '../screens/DetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import CategoriesScreen from '../screens/CategoriesScreen';
+import WatchedScreen from '../screens/WatchedScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs(): React.JSX.Element {
+  const { colors } = useAppContext();
+
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: COLORS.background },
-        headerTintColor: COLORS.text,
+      screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
         tabBarStyle: {
-          backgroundColor: COLORS.card,
-          borderTopColor: COLORS.background,
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+          height: 60,
+          paddingBottom: 6,
+          paddingTop: 4,
         },
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textGray,
-      }}
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textGray,
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName: keyof typeof Ionicons.glyphMap = 'home';
+
+          if (route.name === 'Home') {
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Watchlist') {
+            iconName = focused ? 'bookmark' : 'bookmark-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
+          }
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
     >
       <Tab.Screen
         name="Home"
@@ -49,13 +70,17 @@ function MainTabs(): React.JSX.Element {
 }
 
 export default function AppNavigator(): React.JSX.Element {
-  const { user, initializing } = useAppContext();
+  const { user, initializing, colors } = useAppContext();
 
   if (initializing) {
     return (
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loaderText}>Oturum kontrol ediliyor...</Text>
+      <View
+        style={[styles.loaderContainer, { backgroundColor: colors.background }]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.loaderText, { color: colors.textGray }]}>
+          Oturum kontrol ediliyor...
+        </Text>
       </View>
     );
   }
@@ -64,9 +89,9 @@ export default function AppNavigator(): React.JSX.Element {
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: COLORS.background },
-          headerTintColor: COLORS.text,
-          contentStyle: { backgroundColor: COLORS.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.background },
         }}
       >
         {user ? (
@@ -80,6 +105,16 @@ export default function AppNavigator(): React.JSX.Element {
               name="Detail"
               component={DetailScreen}
               options={{ title: 'İçerik Detayı' }}
+            />
+            <Stack.Screen
+              name="Categories"
+              component={CategoriesScreen}
+              options={{ title: 'Türlere Göre Keşfet' }}
+            />
+            <Stack.Screen
+              name="Watched"
+              component={WatchedScreen}
+              options={{ title: 'İzlenenler & İstatistik' }}
             />
           </>
         ) : (
@@ -97,12 +132,10 @@ export default function AppNavigator(): React.JSX.Element {
 const styles = StyleSheet.create({
   loaderContainer: {
     flex: 1,
-    backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   loaderText: {
-    color: COLORS.textGray,
     fontSize: 14,
     marginTop: SPACING.sm,
   },
