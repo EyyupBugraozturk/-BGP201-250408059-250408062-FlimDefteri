@@ -16,6 +16,11 @@ import { useAppContext } from '../context/AppContext';
 import { auth } from '../services/firebase';
 import { SPACING } from '../constants/theme';
 
+// 1. import satırları (React, React Native, Firebase, AppContext, auth, SPACING):
+//       - Ekranda kutu/buton çizmek için React Native bileşenlerini alıyoruz.
+//       - createUserWithEmailAndPassword ve signInWithEmailAndPassword Firebase Auth'tan geliyor.
+//       - auth servisini ../services/firebase'den, renk temasını AppContext'ten, boşlukları SPACING'den alıyoruz.
+
 function getAuthErrorMessage(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
@@ -37,6 +42,9 @@ function getAuthErrorMessage(error: unknown): string {
   }
   return 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.';
 }
+// 2. getAuthErrorMessage(error):
+//       - Firebase'in İngilizce hata kodlarını (ör. yanlış şifre, zayıf şifre, internet yok) yakalayıp
+//         kullanıcıya Türkçe ve anlaşılır mesaj döndürüyor.
 
 export default function LoginScreen(): React.JSX.Element {
   const { colors } = useAppContext();
@@ -47,8 +55,15 @@ export default function LoginScreen(): React.JSX.Element {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const passwordInputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  //  useState satırları (isRegisterMode, email, password, errorMessage, isSubmitting):
+  //     - isRegisterMode: Şu an Giriş modunda mı Kayıt modunda mı onu tutuyor.
+  //     - email / password: Kullanıcının yazdığı e-posta ve şifre.
+  //     - errorMessage: Ekranda kırmızı çıkan hata metni.
+  //     - isSubmitting: İstek atılırken butonu kilitleyip yükleniyor dönmesini sağlayan bayrak.
 
+  const passwordInputRef = useRef<ComponentRef<typeof TextInput>>(null);
+// passwordInputRef (useRef):
+      // - E-posta kutusunda klavyeden "İleri"ye basınca imleci doğrudan şifre kutusuna atlıyor.
   const validateForm = (): string | null => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
@@ -66,9 +81,21 @@ export default function LoginScreen(): React.JSX.Element {
     }
     return null;
   };
+// 5. validateForm():
+//       - Firebase'e istek atmadan önce önden kontrol yapıyor: e-posta boş mu, formatı doğru mu,
+//         şifre boş mu ve en az 6 karakter mi.
+
+
 
   const handleSubmit = async (): Promise<void> => {
     setErrorMessage(null);
+
+    // handleSubmit():
+    //   - Önce validateForm ile kontrol ediyor; hata varsa duruyor.
+    //   - E-postayı trim() ve toLowerCase() ile temizliyor.
+    //   - Kayıt modundaysa createUserWithEmailAndPassword, giriş modundaysa signInWithEmailAndPassword çalıştırıyor.
+    //   - catch ile hatayı yakalayıp Türkçe mesaja çeviriyor.
+      // - finally ile işlem bitince (başarılı ya da hatalı) isSubmitting'i kapatıyor.
 
     const validationError = validateForm();
     if (validationError) {
@@ -322,3 +349,62 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
+
+
+
+
+// Yorum Satırları
+/* ============================================================================
+   SUNUM NOTLARI — LoginScreen.tsx (Hoca sorarsa buradan oku)
+   ============================================================================
+
+   1. import satırları (React, React Native, Firebase, AppContext, auth, SPACING):
+      - Ekranda kutu/buton çizmek için React Native bileşenlerini alıyoruz.
+      - createUserWithEmailAndPassword ve signInWithEmailAndPassword Firebase Auth'tan geliyor.
+      - auth servisini ../services/firebase'den, renk temasını AppContext'ten, boşlukları SPACING'den alıyoruz.
+
+   2. getAuthErrorMessage(error):
+      - Firebase'in İngilizce hata kodlarını (ör. yanlış şifre, zayıf şifre, internet yok) yakalayıp
+        kullanıcıya Türkçe ve anlaşılır mesaj döndürüyor.
+
+   3. useState satırları (isRegisterMode, email, password, errorMessage, isSubmitting):
+      - isRegisterMode: Şu an Giriş modunda mı Kayıt modunda mı onu tutuyor.
+      - email / password: Kullanıcının yazdığı e-posta ve şifre.
+      - errorMessage: Ekranda kırmızı çıkan hata metni.
+      - isSubmitting: İstek atılırken butonu kilitleyip yükleniyor dönmesini sağlayan bayrak.
+
+   4. passwordInputRef (useRef):
+      - E-posta kutusunda klavyeden "İleri"ye basınca imleci doğrudan şifre kutusuna atlıyor.
+
+   5. validateForm():
+      - Firebase'e istek atmadan önce önden kontrol yapıyor: e-posta boş mu, formatı doğru mu,
+        şifre boş mu ve en az 6 karakter mi.
+
+   6. handleSubmit():
+      - Önce validateForm ile kontrol ediyor; hata varsa duruyor.
+      - E-postayı trim() ve toLowerCase() ile temizliyor.
+      - Kayıt modundaysa createUserWithEmailAndPassword, giriş modundaysa signInWithEmailAndPassword çalıştırıyor.
+      - catch ile hatayı yakalayıp Türkçe mesaja çeviriyor.
+      - finally ile işlem bitince (başarılı ya da hatalı) isSubmitting'i kapatıyor.
+
+   7. handleToggleMode():
+      - Giriş Yap ile Kayıt Ol arasında geçiş yapıyor ve önceki hata mesajını temizliyor.
+
+   8. KeyboardAvoidingView + ScrollView:
+      - Klavye açılınca formun ekranın altında kalmaması için sarmalayıcı.
+
+   9. TextInput (E-posta ve Şifre):
+      - Ekrandaki giriş kutuları; yazıldıkça state'i güncelliyor ve isSubmitting varken kilitleniyor.
+
+   10. errorMessage ? <View> ... : null:
+       - Hata varsa kırmızı uyarı kutusunu gösteriyor, yoksa ekranda yer kaplamıyor.
+
+   11. Giriş/Kayıt butonu (TouchableOpacity + ActivityIndicator):
+       - İstek sürerken dönen yüklenme çarkı, normalde "Giriş Yap" veya "Kayıt Ol" yazısı gösteriyor.
+
+   12. switchButton:
+       - "Hesabın yok mu? Kayıt ol" / "Zaten hesabın var mı? Giriş yap" geçiş butonu.
+
+   13. StyleSheet.create (styles):
+       - Kart, kutu, buton ve yazıların boyut, kenarlık, köşe yuvarlama ve boşluk ayarları.
+   ============================================================================ */

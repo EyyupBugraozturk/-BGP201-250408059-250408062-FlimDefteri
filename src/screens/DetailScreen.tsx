@@ -10,47 +10,56 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { auth } from '../services/firebase';
-import { addToWatchlist } from '../services/watchList';
+import { useAppContext } from '../context/AppContext';
 import { RootStackParamList } from '../types';
 import { getPosterUrl } from '../services/tmdb';
-import { COLORS, SPACING } from '../constants/theme';
+import { SPACING } from '../constants/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
-const SUCCESS_COLOR = '#22C55E';
-
 export default function DetailScreen({ route }: Props): React.JSX.Element {
   const { item } = route.params;
+  const { user, watchlist, addItem, colors } = useAppContext();
+
   const [adding, setAdding] = useState<boolean>(false);
   const [added, setAdded] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const isInWatchlist =
+    added || watchlist.some((entry) => entry.mediaId === item.id);
+
   const posterUri = getPosterUrl(item.poster_path ?? null);
   const title = item.title ?? item.name ?? 'İsimsiz İçerik';
-  const releaseDate = item.release_date ?? item.first_air_date ?? 'Tarih bilgisi yok';
+  const releaseDate =
+    item.release_date ?? item.first_air_date ?? 'Tarih bilgisi yok';
   const mediaLabel = item.media_type === 'tv' ? 'Dizi' : 'Film';
   const rating =
-    typeof item.vote_average === 'number' ? item.vote_average.toFixed(1) : 'N/A';
+    typeof item.vote_average === 'number'
+      ? item.vote_average.toFixed(1)
+      : 'N/A';
 
   const handleAddToWatchlist = async (): Promise<void> => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      Alert.alert('Oturum Gerekli', 'İzleme listesine eklemek için önce giriş yapmalısınız.');
+    if (!user) {
+      Alert.alert(
+        'Oturum Gerekli',
+        'İzleme listesine eklemek için önce giriş yapmalısınız.'
+      );
       return;
     }
 
     setAdding(true);
     setStatusMessage(null);
     try {
-      await addToWatchlist(item, currentUser.uid);
+      await addItem(item);
       setAdded(true);
       const feedback = `"${title}" izleme listene eklendi.`;
       setStatusMessage(feedback);
       Alert.alert('Eklendi', feedback);
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : 'İzleme listesine eklenirken hata oluştu.';
+        error instanceof Error
+          ? error.message
+          : 'İzleme listesine eklenirken hata oluştu.';
       setStatusMessage(message);
       Alert.alert('Hata', message);
     } finally {
@@ -60,30 +69,53 @@ export default function DetailScreen({ route }: Props): React.JSX.Element {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {posterUri ? (
-        <Image source={{ uri: posterUri }} style={styles.poster} resizeMode="cover" />
+        <Image
+          source={{ uri: posterUri }}
+          style={[styles.poster, { backgroundColor: colors.card }]}
+          resizeMode="cover"
+        />
       ) : (
-        <View style={styles.posterPlaceholder}>
-          <Text style={styles.placeholderText}>Afiş Bulunamadı</Text>
+        <View
+          style={[
+            styles.posterPlaceholder,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.placeholderText, { color: colors.textGray }]}>
+            Afiş Bulunamadı
+          </Text>
         </View>
       )}
 
       <View style={styles.metaRow}>
-        <Text style={styles.badge}>{mediaLabel}</Text>
-        <Text style={styles.ratingText}>★ {rating}</Text>
-        <Text style={styles.dateText}>{releaseDate}</Text>
+        <Text
+          style={[
+            styles.badge,
+            { backgroundColor: colors.primary, color: colors.text },
+          ]}
+        >
+          {mediaLabel}
+        </Text>
+        <Text style={[styles.ratingText, { color: colors.text }]}>
+          ★ {rating}
+        </Text>
+        <Text style={[styles.dateText, { color: colors.textGray }]}>
+          {releaseDate}
+        </Text>
       </View>
 
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
 
       <TouchableOpacity
         style={[
           styles.watchlistButton,
-          added && styles.addedButton,
+          { backgroundColor: colors.primary },
+          isInWatchlist && { backgroundColor: colors.success },
           adding && styles.disabledButton,
         ]}
         onPress={() => void handleAddToWatchlist()}
@@ -91,23 +123,40 @@ export default function DetailScreen({ route }: Props): React.JSX.Element {
         activeOpacity={0.85}
       >
         {adding ? (
-          <ActivityIndicator size="small" color={COLORS.text} />
+          <ActivityIndicator size="small" color={colors.text} />
         ) : (
-          <Text style={styles.watchlistButtonText}>
-            {added ? 'İzleme Listesinde ✓' : '+ İzleme Listesine Ekle'}
+          <Text style={[styles.watchlistButtonText, { color: colors.text }]}>
+            {isInWatchlist
+              ? 'İzleme Listesinde ✓'
+              : '+ İzleme Listesine Ekle'}
           </Text>
         )}
       </TouchableOpacity>
 
       {statusMessage ? (
-        <View style={styles.statusBox}>
-          <Text style={styles.statusText}>{statusMessage}</Text>
+        <View
+          style={[
+            styles.statusBox,
+            {
+              backgroundColor: colors.card,
+              borderLeftColor: colors.success,
+            },
+          ]}
+        >
+          <Text style={[styles.statusText, { color: colors.text }]}>
+            {statusMessage}
+          </Text>
         </View>
       ) : null}
 
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Özet</Text>
-        <Text style={styles.overview}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Özet</Text>
+        <Text style={[styles.overview, { color: colors.textGray }]}>
           {item.overview && item.overview.trim().length > 0
             ? item.overview
             : 'Bu içerik için Türkçe özet bilgisi bulunmuyor.'}
@@ -120,7 +169,6 @@ export default function DetailScreen({ route }: Props): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
   content: {
     padding: SPACING.lg,
@@ -130,20 +178,18 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 360,
     borderRadius: 12,
-    backgroundColor: COLORS.card,
     marginBottom: SPACING.md,
   },
   posterPlaceholder: {
     width: '100%',
     height: 220,
     borderRadius: 12,
-    backgroundColor: COLORS.card,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING.md,
   },
   placeholderText: {
-    color: COLORS.textGray,
     fontSize: 14,
   },
   metaRow: {
@@ -154,8 +200,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   badge: {
-    backgroundColor: COLORS.primary,
-    color: COLORS.text,
     fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 10,
@@ -164,22 +208,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ratingText: {
-    color: COLORS.text,
     fontSize: 14,
     fontWeight: '600',
   },
   dateText: {
-    color: COLORS.textGray,
     fontSize: 13,
   },
   title: {
-    color: COLORS.text,
     fontSize: 24,
     fontWeight: '700',
     marginBottom: SPACING.md,
   },
   watchlistButton: {
-    backgroundColor: COLORS.primary,
     borderRadius: 10,
     paddingVertical: SPACING.sm + 4,
     paddingHorizontal: SPACING.md,
@@ -188,43 +228,34 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
     minHeight: 44,
   },
-  addedButton: {
-    backgroundColor: SUCCESS_COLOR,
-  },
   disabledButton: {
     opacity: 0.65,
   },
   watchlistButtonText: {
-    color: COLORS.text,
     fontSize: 15,
     fontWeight: '700',
   },
   statusBox: {
-    backgroundColor: COLORS.card,
     borderRadius: 10,
     padding: SPACING.sm,
     marginBottom: SPACING.md,
     borderLeftWidth: 3,
-    borderLeftColor: SUCCESS_COLOR,
   },
   statusText: {
-    color: COLORS.text,
     fontSize: 14,
     fontWeight: '500',
   },
   card: {
-    backgroundColor: COLORS.card,
     borderRadius: 12,
+    borderWidth: 1,
     padding: SPACING.md,
   },
   sectionTitle: {
-    color: COLORS.text,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: SPACING.sm,
   },
   overview: {
-    color: COLORS.textGray,
     fontSize: 15,
     lineHeight: 22,
   },
