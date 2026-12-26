@@ -59,11 +59,14 @@ npm install
 ```bash
 npx expo start
 ```
+Ekran Görüntüleri
 - **Giriş / Kayıt Ekranı:** ![Giriş Ekranı](login.png)
 - **Ana Sayfa ve Arama:** ![Ana Sayfa](home.png)
 - **İçerik Detay Ekranı:** ![Detay Ekranı](detail.png)
 - **İzleme Listem:** ![İzleme Listem](watchlist.png)
 - **Profil Ekranı:** ![Profil Ekranı](profile.png)
+- ## Demo Videosu
+- [FlimDefteri Uygulama Demo Videosu (YouTube)](https://youtu.be/ch4gGAH_cgw)
 
 ## Yapay Zekâ Kullanım Beyanı
 
