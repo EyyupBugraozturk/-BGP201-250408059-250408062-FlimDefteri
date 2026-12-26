@@ -59,13 +59,11 @@ npm install
 ```bash
 npx expo start
 ```
-## Ekran Görüntüleri
-
-- **Giriş / Kayıt Ekranı:** ![Giriş Ekranı](docs/screenshots/login.png)
-- **Ana Sayfa ve Arama:** ![Ana Sayfa](docs/screenshots/home.png)
-- **İçerik Detay Ekranı:** ![Detay Ekranı](docs/screenshots/detail.png)
-- **İzleme Listem:** ![İzleme Listem](docs/screenshots/watchlist.png)
-- **Profil Ekranı:** ![Profil Ekranı](docs/screenshots/profile.png)
+- **Giriş / Kayıt Ekranı:** ![Giriş Ekranı](login.png)
+- **Ana Sayfa ve Arama:** ![Ana Sayfa](home.png)
+- **İçerik Detay Ekranı:** ![Detay Ekranı](detail.png)
+- **İzleme Listem:** ![İzleme Listem](watchlist.png)
+- **Profil Ekranı:** ![Profil Ekranı](profile.png)
 
 ## Yapay Zekâ Kullanım Beyanı
 
