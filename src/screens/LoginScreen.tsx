@@ -16,6 +16,7 @@ import { useAppContext } from '../context/AppContext';
 import { auth } from '../services/firebase';
 import { SPACING } from '../constants/theme';
 
+
 function getAuthErrorMessage(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
@@ -38,6 +39,7 @@ function getAuthErrorMessage(error: unknown): string {
   return 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.';
 }
 
+
 export default function LoginScreen(): React.JSX.Element {
   const { colors } = useAppContext();
 
@@ -47,8 +49,8 @@ export default function LoginScreen(): React.JSX.Element {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const passwordInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
+  const passwordInputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const validateForm = (): string | null => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
@@ -66,10 +68,8 @@ export default function LoginScreen(): React.JSX.Element {
     }
     return null;
   };
-
   const handleSubmit = async (): Promise<void> => {
     setErrorMessage(null);
-
     const validationError = validateForm();
     if (validationError) {
       setErrorMessage(validationError);
@@ -246,4 +246,79 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent:
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: SPACING.lg,
+  },
+  headerBox: {
+    marginBottom: SPACING.xl,
+  },
+  appTitle: {
+    fontSize: 32,
+    fontWeight: '700',
+    marginBottom: SPACING.xs,
+  },
+  subtitle: {
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  card: {
+    borderRadius: 16,
+    padding: SPACING.lg,
+    borderWidth: 1,
+    elevation: 3,
+  },
+  formTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: SPACING.md,
+  },
+  inputGroup: {
+    marginBottom: SPACING.md,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '500',
+    marginBottom: SPACING.xs,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    fontSize: 15,
+  },
+  errorBox: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  errorText: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  primaryButton: {
+    borderRadius: 10,
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+  disabledButton: {
+    opacity: 0.65,
+  },
+  primaryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  switchButton: {
+    marginTop: SPACING.md,
+    alignItems: 'center',
+    paddingVertical: SPACING.xs,
+  },
+  switchText: {
+    fontSize: 14,
+  },
+});
